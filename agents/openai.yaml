@@ -1,4 +1,4 @@
 interface:
   display_name: "Quality Loop"
   short_description: "Evidence-driven fixes, simplification, and useful tests."
-  default_prompt: "Use $quality-loop to improve this project within the requested scope, fix concrete issues, validate each batch, and follow the completion criteria for the active mode."
+  default_prompt: "Use $quality-loop to bring the whole current repository, or my explicit scope, to practical convergence; default to long-running goal mode unless I request a bounded run, and follow its stop gate."

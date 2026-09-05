@@ -15,23 +15,27 @@ Simplification is often an improvement. Prefer removing unnecessary machinery ov
 
 ## Invocation Modes
 
-Ordinary invocation improves the requested scope until its actionable queue is resolved and the ordinary stop gate passes. It does not require a repository-wide search or three clean sweeps.
+Invoking `$quality-loop` to improve a project selects long-running goal mode by default: keep discovering and fixing valuable issues within scope until the goal-mode stop gate passes. A narrow scope limits where to work, not how thoroughly to run the loop. Requests to explain, review, edit, or publish this skill do not start an improvement run.
 
-Use long-running goal mode only when the user explicitly requests it, including invocation through `/goal`. Naming this skill alone does not create a goal or select goal mode.
+Use bounded mode only when the user explicitly asks for a short pass, one batch, or no goal mode. Stop at that explicit limit even if worthwhile work remains, validate the completed batch, and disclose unfinished work without claiming convergence. If no such limit is reached, use the common stop gate without the three discovery sweeps.
+
+Goal mode here defines the workflow, not permission to create a persistent Codex goal. Follow the available goal tools' authorization rules; reuse an active goal and create one only when explicitly requested and permitted. Without an active persistent goal, still follow the goal-mode workflow in the current run, but do not claim automatic continuation across turns.
 
 ### Goal Mode Contract
 
-When invoked through `/goal` with only this skill name, treat the active goal as:
+Unless the user provides a more specific objective, use:
 
-> Keep improving the current repo or scoped project for as long as there is concrete, valuable code-quality work to do. After each validated batch, actively look for the next independent issue instead of stopping.
+> Bring the repo or requested scope to practical convergence: keep discovering, fixing, simplifying, and validating until a fresh review of the same state finds no further worthwhile, actionable improvement. Aim for a repeat invocation to confirm completion, not discover obvious work left behind. This is not a claim of perfection or absence of defects.
 
 Do not mark the goal complete after one fix, one clean command, or one reviewed area. One pass only proves the last batch; it does not prove the repo is clean.
 
-In goal mode, completion requires the ordinary stop gate plus three consecutive, distinct discovery sweeps with no actionable findings:
+Do not impose an arbitrary batch limit or ask whether to continue while useful, authorized work remains. Continue across independent areas. If a real execution limit interrupts the run, leave a precise continuation checkpoint rather than a completion claim; respect user limits and the host's goal controls. Elapsed time and patch volume are not success criteria.
+
+In goal mode, completion requires the common stop gate plus three consecutive, distinct discovery sweeps with no actionable findings:
 
 1. A repo-native validation sweep.
-2. A source-structure sweep across files not touched in the last batch, where available. If the entire scope was touched, review its contracts and call paths from a different angle and disclose this coverage limit; do not expand scope just to find untouched files.
-3. A changed-area and duplicate-pattern sweep.
+2. A source-structure and behavior sweep across the scope, prioritizing previously untouched areas and the weakest coverage. If the entire scope was touched, review its contracts and call paths from a different angle; do not expand scope just to find untouched files.
+3. A changed-area and duplicate-pattern sweep that challenges completion: where would the next invocation most likely find worthwhile work? Inspect those candidates now rather than leaving them as suggested follow-ups.
 
 A fresh sweep adds a different kind of evidence or examines different coverage; repeating an unchanged command or search is not a new sweep. The validation sweep may reuse passing results for the current code and environment. If a sweep finds an actionable issue, resolve it before starting the three-sweep sequence again.
 
@@ -54,7 +58,7 @@ Keep the queue small and live. Prefer fixing the next best thing over cataloging
 
 ## Step 1: Scope
 
-Identify the coherent project or package to improve. In monorepos, handle one app/package/service at a time unless the user explicitly asks for the whole workspace.
+Default to the whole current repository unless the user specifies a narrower scope. In monorepos, work through coherent apps/packages/services in batches, but do not silently stop after the first one. If the current directory contains multiple unrelated repos, establish the intended repo rather than expanding to all of them.
 
 Before changing code, read:
 
@@ -65,6 +69,8 @@ Before changing code, read:
 Respect the user's explicit scope. If the scope is unclear but the repo structure makes a safe choice obvious, proceed with that choice and state it briefly.
 
 Inspect the working-tree state before editing and distinguish existing changes from your own. Establish the relevant baseline with repo-native checks when practical; if unavailable, do not later label a failure pre-existing without evidence. Identify affected entry points, consumers, and external contracts before choosing a fix.
+
+Map the significant first-party areas: runtime code, tests, shared boundaries, configuration, and build/deployment automation. Track inspected, uninspected, and blocked areas in the compact run record. Inspect each significant area at a depth justified by its risk, tracing critical behavior and cross-package contracts rather than only sampling filenames. Exclude vendored code and generated output as independent cleanup targets; inspect their inputs when relevant.
 
 ## Step 2: Inspect
 
@@ -108,6 +114,8 @@ Maintain a short working queue in the conversation or a scratch note if the task
 Queue an issue only when evidence shows a concrete consequence: incorrect behavior, meaningful duplication, a specific maintenance burden, or violation of an established project convention. File size, naming preferences, TODOs, or speculative improvements alone are not findings.
 
 Prioritize demonstrated correctness and safety problems, then high-confidence simplifications and maintainability fixes. Weigh benefit against regression risk and validation effort; do not let easy cosmetic wins displace consequential issues. Group related issues when one coherent patch solves them cleanly. If behavior is ambiguous, inspect callers, docs, and history before changing it; ask only when the unresolved intent materially affects correctness.
+
+Keep this value threshold stable throughout the run: do not lower it to keep busy or raise it to finish early. Reject preference-only rewrites and speculative machinery; do not oscillate between equally valid designs without new evidence.
 
 When the queue empties, evaluate the stop gate for the active mode. In goal mode, run the distinct discovery sweeps; if they find actionable work, add the best item and continue.
 
@@ -165,28 +173,30 @@ If new concrete issues appear, queue them and continue.
 
 ## Stop Gate
 
-### Ordinary invocation
+### Common gate
 
 - Every queued item is fixed or explicitly deferred with evidence and a reason; no known, safe, worthwhile in-scope fix remains unaddressed.
 - Required repo-native validation passes. If checks cannot run or have proven unrelated failures, report a qualified handoff with exact gaps and residual uncertainty rather than a clean validation result. Failures caused by the change or whose cause remains unknown prevent completion.
 - Review of the changed area and relevant duplicate patterns finds no further concrete issue to address in scope.
 - Your patch contains only intended edits and preserves unrelated existing changes. Temporary faults and task-created debugging artifacts are gone.
 
-### Long-running goal mode
+### Long-running goal mode (default)
 
-Also complete the three distinct clean discovery sweeps from the goal-mode contract, using its alternative when no untouched area exists within scope. A validated fix alone is not goal completion.
+Every significant area in the scope map must have been inspected, with coverage gaps disclosed rather than silently treated as clean. Also complete the three distinct clean discovery sweeps from the goal-mode contract against the final code state. A few clean spot checks or a validated fix alone are not goal completion.
 
 If only blocked or deferred issues remain, report them and the reason work cannot usefully continue. Deferral is not resolution: do not call that a clean result or mark an active goal complete while required work remains, including required validation. Optional work explicitly excluded from the goal does not prevent completion; disclose that exclusion. Follow the active goal tool's rules for blocked status.
 
 Stop searching when the applicable gate passes. Do not invent speculative objections to prolong the loop, and do not claim exhaustive coverage beyond the areas inspected.
 
+On a repeat invocation, use the previous run's evidence when available, first checking whether code, uncommitted changes, dependencies, or environment have changed. Reuse still-valid checks and decisions; verify changed areas and previous weak spots instead of manufacturing a fresh patch. If new evidence reveals a real missed issue, fix it and acknowledge the coverage miss rather than hiding it to preserve a prior completion claim.
+
 ## Final Response
 
 Report:
 
-- What scope was improved.
+- What scope was improved and whether the run converged, was interrupted, or remains blocked.
 - The important changes and why they help, including the rationale for removed tests.
 - The validation commands run and their result.
-- Any deferred item or residual risk.
+- The final revision and relevant uncommitted state, inspected areas, and any deferred item or residual risk, sufficient to resume or assess a repeat run without a long audit trail.
 
 Keep the final concise unless the user asks for a detailed audit trail.
