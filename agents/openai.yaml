@@ -1,0 +1,4 @@
+interface:
+  display_name: "Quality Loop"
+  short_description: "Evidence-driven fixes, simplification, and useful tests."
+  default_prompt: "Use $quality-loop to improve this project within the requested scope, fix concrete issues, validate each batch, and follow the completion criteria for the active mode."
