@@ -33,6 +33,10 @@ For each test you review, ask **what behavior could break, and would this test f
 
 ## Decide when to finish
 
+**In goal mode, when the user gives no exit condition, keep going for as long as you can find a worthwhile improvement in scope.** Aim to bring the project as close to state-of-the-art practice as its purpose and constraints allow. Use that ambition to look beyond obvious bugs. For example, once a retry path works correctly, ask whether its design could make duplicate processing impossible or its tests could express that guarantee more directly. Pursue a change when you can identify the benefit for this project and verify it.
+
+After each verified batch, take up the next improvement without waiting for another prompt. If a session or execution limit interrupts useful work, leave a checkpoint identifying the next item and keep the goal open for continuation.
+
 For an open-ended run, inspect each significant area in scope to a depth proportionate to its risk. When the current queue is empty, revisit the least-examined behavior and tests, then review the final diff and related call paths. If that reveals worthwhile work, fix it and recheck what it affects. Finish when that fresh look yields no concrete improvement worth making, relevant validation passes on the final state, and the user's objective is satisfied. A sound area can stay exactly as it is.
 
 At an explicit limit, validate the work completed and identify what remains. If required work or validation is blocked, give the exact gap and the next step that would resolve it. Reserve goal completion for a verified objective.
