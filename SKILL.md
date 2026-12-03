@@ -24,11 +24,12 @@ Choose work you can justify with a specific example. For a suspected bug, establ
 
 ## Make each test earn its place
 
-For each test you review, ask **what behavior could break, and would this test fail for that reason?** Read the setup and assertions alongside the code they exercise. A clear answer is enough to keep a simple test.
+For each test you review, ask **if I deleted this test, what regression would go unnoticed, and who would care?** Read the setup and assertions alongside the code and its callers. A simple test earns its place when it cheaply protects behavior someone relies on.
 
 Assess redundancy across the relevant suite, including modules, services, and testing layers. Look for tests of framework behavior, unnecessary mock wiring, equivalent parameterized cases, and fixtures or helpers whose maintenance cost exceeds their benefit. Prefer deleting a redundant test over rewriting it into an equally redundant but cleaner test.
 
 - **Keep distinct protection.** Similar assertions can catch different failures. A parser test can prove an empty value is rejected while a request-level test proves the caller receives the promised error. Check which failure would slip through if either test disappeared.
+- **Look for tests written for a specific patch and delete those that have outlived their purpose.** Consider whether a different implementation of the same fix would still satisfy callers. If a test only confirms how the edit was made, delete it without replacement and remove any fixtures or helpers it leaves unused. If the patch fixed a bug that could recur, keep the smallest check that catches the original failure.
 - **Rewrite a useful test with a weak signal.** Exercise real behavior, trim fixtures to the inputs that matter, and assert the outcome the caller relies on. Keep interaction assertions when the interaction is the contract, such as charging exactly once on retry. Diagnose flaky tests before deciding what to change.
 - **Consolidate or delete with evidence.** Merge cases with the same setup, behavior, and failure mode when each important boundary remains visible. Remove an obsolete or redundant test when you can identify the retired contract or the surviving protection. A failing test deserves investigation before its expectation changes.
 - **Fill a concrete gap.** Extend an existing case when that captures the regression clearly. Add a separate case when it protects a distinct failure. After reworking a suite, run it and check that its assertions would catch the failures you intend. Test count, coverage percentage, and lines removed are poor substitutes for that judgment.
